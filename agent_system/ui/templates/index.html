@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Software Building Agent System</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>🤖 Agent System</h1>
+            </div>
+            
+            <nav class="phase-indicator">
+                <h3>Project Phases</h3>
+                <ul>
+                    <li id="phase-initiation" class="phase-item active">
+                        <span class="phase-icon">💬</span>
+                        <span class="phase-name">Initiation</span>
+                    </li>
+                    <li id="phase-requirements_gathering" class="phase-item">
+                        <span class="phase-icon">📋</span>
+                        <span class="phase-name">Requirements</span>
+                    </li>
+                    <li id="phase-planning" class="phase-item">
+                        <span class="phase-icon">📊</span>
+                        <span class="phase-name">Planning</span>
+                    </li>
+                    <li id="phase-execution" class="phase-item">
+                        <span class="phase-icon">⚙️</span>
+                        <span class="phase-name">Execution</span>
+                    </li>
+                    <li id="phase-testing" class="phase-item">
+                        <span class="phase-icon">✅</span>
+                        <span class="phase-name">Testing</span>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="status-panel">
+                <h3>System Status</h3>
+                <div id="system-status">
+                    <p class="status-item">Phase: <span id="current-phase">Initiation</span></p>
+                    <p class="status-item">Agents: <span id="agent-count">8</span> Active</p>
+                </div>
+                
+                <button id="start-btn" class="action-btn primary">Start New Project</button>
+                <button id="run-pipeline-btn" class="action-btn secondary">Run Full Pipeline</button>
+            </div>
+        </aside>
+        
+        <!-- Main Chat Area -->
+        <main class="chat-area">
+            <header class="chat-header">
+                <h2>Chat with Your AI Assistant</h2>
+                <p class="subtitle">Your personal guide through the software development process</p>
+            </header>
+            
+            <div class="messages-container" id="messages-container">
+                <div class="message assistant">
+                    <div class="avatar">🤖</div>
+                    <div class="message-content">
+                        <p>Hello! Welcome to our Software Building Agent System. I'm your personal assistant here to help you bring your software ideas to life.</p>
+                        <p>How can I help you today? Please tell me about your project idea!</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="input-area">
+                <textarea 
+                    id="message-input" 
+                    placeholder="Type your message here... Describe what you want to build!"
+                    rows="3"
+                ></textarea>
+                <button id="send-btn" class="send-btn">
+                    <span>Send</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z"></path>
+                    </svg>
+                </button>
+            </div>
+        </main>
+        
+        <!-- Right Panel - Agent Activity -->
+        <aside class="activity-panel">
+            <h3>Agent Activity</h3>
+            <div id="agent-activity" class="activity-feed">
+                <!-- Activity items will be added here dynamically -->
+            </div>
+            
+            <div class="logs-section">
+                <h3>Recent Logs</h3>
+                <div id="recent-logs" class="logs-container">
+                    <!-- Logs will be added here -->
+                </div>
+            </div>
+        </aside>
+    </div>
+    
+    <script src="/static/app.js"></script>
+</body>
+</html>
