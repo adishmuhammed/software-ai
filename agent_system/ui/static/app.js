@@ -310,3 +310,110 @@ setInterval(() => {
             console.error('Error polling status:', error);
         });
 }, 30000);
+
+// ==================== Provider Management ====================
+
+const providerModal = document.getElementById('provider-modal');
+const providerSelect = document.getElementById('provider-select');
+const apiKeySection = document.getElementById('api-key-section');
+const apiKeyInput = document.getElementById('api-key-input');
+const apiKeyHint = document.getElementById('api-key-hint');
+const regionSection = document.getElementById('region-section');
+const regionSelect = document.getElementById('region-select');
+const modalCurrentProvider = document.getElementById('modal-current-provider');
+const currentProviderEl = document.getElementById('current-provider');
+
+// Load providers on page load
+loadProviders();
+
+function loadProviders() {
+    fetch(`${API_BASE}/api/providers`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.current) {
+                modalCurrentProvider.textContent = data.current;
+                if (currentProviderEl) {
+                    currentProviderEl.textContent = data.current.split(' - ')[0] || 'Mock';
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error loading providers:', error);
+        });
+}
+
+document.getElementById('provider-settings-btn').addEventListener('click', () => {
+    providerModal.style.display = 'flex';
+    loadProviders();
+});
+
+function closeProviderModal() {
+    providerModal.style.display = 'none';
+}
+
+function onProviderChange() {
+    const selectedProvider = providerSelect.value;
+    
+    // Hide all optional sections first
+    apiKeySection.style.display = 'none';
+    regionSection.style.display = 'none';
+    
+    // Show API key input for non-mock providers
+    if (selectedProvider !== 'mock') {
+        apiKeySection.style.display = 'block';
+        apiKeyHint.textContent = `Enter your ${selectedProvider.charAt(0).toUpperCase() + selectedProvider.slice(1)} API key`;
+    }
+    
+    // Show region selector for Xiaomi
+    if (selectedProvider === 'xiaomi') {
+        regionSection.style.display = 'block';
+    }
+}
+
+function saveProviderSettings() {
+    const selectedProvider = providerSelect.value;
+    const apiKey = apiKeyInput.value.trim();
+    const region = regionSelect.value;
+    
+    setLoading(true);
+    
+    // Configure provider
+    fetch(`${API_BASE}/api/providers/configure`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            provider: selectedProvider,
+            api_key: apiKey,
+            region: region
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        setLoading(false);
+        
+        if (data.success) {
+            modalCurrentProvider.textContent = data.current;
+            if (currentProviderEl) {
+                currentProviderEl.textContent = data.current.split(' - ')[0] || 'Mock';
+            }
+            addMessage('assistant', `✅ LLM Provider changed to: ${data.current}`);
+            closeProviderModal();
+        } else {
+            alert('Error: ' + (data.error || 'Failed to configure provider'));
+        }
+    })
+    .catch(error => {
+        setLoading(false);
+        console.error('Error configuring provider:', error);
+        alert('Error configuring provider. Please try again.');
+    });
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    if (event.target === providerModal) {
+        closeProviderModal();
+    }
+}
