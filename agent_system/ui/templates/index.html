@@ -45,12 +45,57 @@
                 <div id="system-status">
                     <p class="status-item">Phase: <span id="current-phase">Initiation</span></p>
                     <p class="status-item">Agents: <span id="agent-count">8</span> Active</p>
+                    <p class="status-item">LLM: <span id="current-provider">Mock</span></p>
                 </div>
                 
+                <button id="provider-settings-btn" class="action-btn settings">⚙️ LLM Settings</button>
                 <button id="start-btn" class="action-btn primary">Start New Project</button>
                 <button id="run-pipeline-btn" class="action-btn secondary">Run Full Pipeline</button>
             </div>
         </aside>
+        
+        <!-- Provider Settings Modal -->
+        <div id="provider-modal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>⚙️ LLM Provider Settings</h2>
+                    <button class="close-btn" onclick="closeProviderModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="provider-select">Select Provider:</label>
+                        <select id="provider-select" onchange="onProviderChange()">
+                            <option value="mock">Mock (No API Key)</option>
+                            <option value="xiaomi">Xiaomi (Singapore)</option>
+                            <option value="openai">OpenAI</option>
+                            <option value="anthropic">Anthropic</option>
+                        </select>
+                    </div>
+                    
+                    <div id="api-key-section" class="form-group" style="display: none;">
+                        <label for="api-key-input">API Key:</label>
+                        <input type="password" id="api-key-input" placeholder="Enter your API key">
+                        <small id="api-key-hint"></small>
+                    </div>
+                    
+                    <div id="region-section" class="form-group" style="display: none;">
+                        <label for="region-select">Region:</label>
+                        <select id="region-select">
+                            <option value="singapore">Singapore</option>
+                            <option value="china">China</option>
+                            <option value="global">Global</option>
+                        </select>
+                    </div>
+                    
+                    <div class="current-provider-info">
+                        <strong>Current Provider:</strong> <span id="modal-current-provider">Not set</span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="save-provider-btn" class="action-btn primary" onclick="saveProviderSettings()">Save & Apply</button>
+                </div>
+            </div>
+        </div>
         
         <!-- Main Chat Area -->
         <main class="chat-area">

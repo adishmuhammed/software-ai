@@ -13,6 +13,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from core.orchestrator import AgentOrchestrator
+from core.llm_provider import llm_manager, ProviderFactory
 
 app = Flask(__name__)
 app.secret_key = 'agent-system-secret-key-change-in-production'
@@ -27,6 +28,55 @@ def get_orchestrator():
     if orchestrator is None:
         orchestrator = AgentOrchestrator()
     return orchestrator
+
+
+@app.route('/api/providers', methods=['GET'])
+def list_providers():
+    """List available LLM providers."""
+    return jsonify({
+        'providers': ProviderFactory.list_providers(),
+        'current': llm_manager.get_current_model()
+    })
+
+
+@app.route('/api/providers/configure', methods=['POST'])
+def configure_provider():
+    """Configure an LLM provider."""
+    data = request.json
+    provider_name = data.get('provider')
+    api_key = data.get('api_key')
+    
+    if not provider_name:
+        return jsonify({'error': 'Provider name required'}), 400
+    
+    try:
+        llm_manager.configure_provider(provider_name, api_key or "")
+        llm_manager.set_provider(provider_name)
+        return jsonify({
+            'success': True,
+            'current': llm_manager.get_current_model()
+        })
+    except Exception as e:
+        return jsonify({'error': str(e)}), 400
+
+
+@app.route('/api/providers/set', methods=['POST'])
+def set_provider():
+    """Set the active LLM provider."""
+    data = request.json
+    provider_name = data.get('provider')
+    
+    if not provider_name:
+        return jsonify({'error': 'Provider name required'}), 400
+    
+    try:
+        llm_manager.set_provider(provider_name)
+        return jsonify({
+            'success': True,
+            'current': llm_manager.get_current_model()
+        })
+    except Exception as e:
+        return jsonify({'error': str(e)}), 400
 
 
 @app.route('/')
